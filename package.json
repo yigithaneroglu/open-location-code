@@ -1,0 +1,17 @@
+{
+  "name": "@yigithaneroglu/open-location-code",
+  "version": "0.0.0",
+  "description": "Google's Open Location Code (Plus Codes) JavaScript library with TypeScript declarations and automated upstream updates. Unofficial.",
+  "keywords": ["open-location-code", "openlocationcode", "olc", "plus-codes", "pluscodes", "geocoding", "typescript"],
+  "license": "Apache-2.0",
+  "repository": { "type": "git", "url": "git+https://github.com/yigithaneroglu/open-location-code.git" },
+  "main": "upstream/js/src/openlocationcode.js",
+  "types": "./index.d.ts",
+  "files": [
+    "index.d.ts",
+    "upstream/js/src/openlocationcode.js",
+    "upstream/LICENSE"
+  ],
+  "publishConfig": { "access": "public" },
+  "dependencies": { "@types/open-location-code": "^1.0.1" }
+}

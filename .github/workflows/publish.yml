@@ -1,0 +1,48 @@
+name: Publish
+
+# WHEN to run
+on:
+  schedule:
+    - cron: "23 4 * * 1" # every Monday at 04:23 UTC
+  push:
+    branches: [main]
+  workflow_dispatch: # the "Run workflow" button
+
+# WHAT it may do
+permissions:
+  contents: read # read this repository
+  id-token: write # prove to npm who we are, instead of a password
+
+# THE WORK
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    steps:
+      # 1. Get our files, Node, and Google's files
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 26
+      - run: git clone https://github.com/google/open-location-code upstream
+
+      # 2. Publish, if Google's file is new
+      - run: |
+          # When did Google last change the file? That date is our version.
+          date=$(TZ=UTC git -C upstream log -1 --date=format-local:%Y%m%d%H%M --format=%cd -- js/src/openlocationcode.js)
+          version=1.$date.0 # To publish a change of our own, make the last number 1, then 2...
+
+          # Already on npm? Then stop here.
+          if npm view "@yigithaneroglu/open-location-code@$version" version | grep .; then exit 0; fi
+
+          # Build the package, exactly as npm would receive it.
+          npm version "$version" --no-git-tag-version
+          mkdir /tmp/test
+          npm pack --pack-destination /tmp/test
+
+          # Install it like a user would, and check that it loads. If not, stop.
+          cd /tmp/test
+          npm install --ignore-scripts ./*.tgz
+          node -e 'require("@yigithaneroglu/open-location-code")'
+
+          # Publish that same tested package.
+          npm publish ./*.tgz
